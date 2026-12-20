@@ -1,0 +1,2 @@
+[nextcloud]
+nextcloud-vm ansible_host=<VM_PUBLIC_IP> ansible_user=ubuntu vm_domain=files.vvot12.itiscl.ru

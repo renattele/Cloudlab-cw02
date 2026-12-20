@@ -1,0 +1,44 @@
+<VirtualHost *:80>
+    ServerName {{ nextcloud_domain }}
+    ServerAlias {{ nextcloud_public_ip }}
+    DocumentRoot {{ nextcloud_install_dir }}
+
+    DirectoryIndex index.php index.html
+
+    <FilesMatch \.php$>
+        SetHandler application/x-httpd-php
+    </FilesMatch>
+
+    <IfModule mod_php.c>
+        php_value memory_limit 512M
+        php_value upload_max_filesize 512M
+        php_value post_max_size 512M
+    </IfModule>
+
+    Alias /.well-known {{ nextcloud_install_dir }}/.well-known
+
+    <IfModule mod_rewrite.c>
+        RewriteEngine On
+        RewriteRule ^/\.well-known/carddav /remote.php/dav/ [R=301,L]
+        RewriteRule ^/\.well-known/caldav /remote.php/dav/ [R=301,L]
+        RewriteRule ^/\.well-known/webfinger /index.php/.well-known/webfinger [R=301,L]
+        RewriteRule ^/\.well-known/nodeinfo /index.php/.well-known/nodeinfo [R=301,L]
+    </IfModule>
+
+    <Directory {{ nextcloud_install_dir }}/>
+        Require all granted
+        AllowOverride All
+        Options FollowSymLinks MultiViews
+
+        <IfModule mod_dav.c>
+            Dav off
+        </IfModule>
+    </Directory>
+
+    <IfModule mod_headers.c>
+        Header always set Referrer-Policy "no-referrer"
+    </IfModule>
+
+    ErrorLog ${APACHE_LOG_DIR}/nextcloud_error.log
+    CustomLog ${APACHE_LOG_DIR}/nextcloud_access.log combined
+</VirtualHost>
